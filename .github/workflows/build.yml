@@ -1,0 +1,67 @@
+name: Build Haiku (offline image)
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Haiku revision label
+        default: hrev99999
+        required: true
+      buildtools_ref:
+        description: haiku/buildtools ref (ignored if ./buildtools exists)
+        default: master
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git build-essential bison flex texinfo autoconf automake \
+            gawk nasm wget zip unzip xorriso mtools python3 zlib1g-dev libzstd-dev
+
+      - name: Get buildtools
+        env:
+          REF: ${{ inputs.buildtools_ref }}
+        run: |
+          if [ -d buildtools ]; then
+            cp -a buildtools "$RUNNER_TEMP/buildtools"
+          else
+            git clone https://github.com/haiku/buildtools.git "$RUNNER_TEMP/buildtools"
+            git -C "$RUNNER_TEMP/buildtools" checkout "$REF"
+          fi
+
+      - name: Build jam
+        run: |
+          cd "$RUNNER_TEMP/buildtools/jam"
+          make
+          ./jam0 -sBINDIR="$HOME/bin" install
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Configure and build cross tools
+        run: |
+          mkdir -p generated.x86_64
+          cd generated.x86_64
+          bash ../configure -j"$(nproc)" --build-cross-tools x86_64 \
+            --cross-tools-source "$RUNNER_TEMP/buildtools"
+
+      - name: Build image
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          cd generated.x86_64
+          jam -q -j"$(nproc)" -sHAIKU_REVISION="$REVISION" @nightly-anyboot
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haiku-offline-x86_64
+          path: generated.x86_64/haiku-nightly-anyboot.iso
+          if-no-files-found: error

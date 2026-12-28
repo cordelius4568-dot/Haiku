@@ -1,0 +1,208 @@
+Only in haiku-master: .github
+diff -ru haiku-orig/build/jam/images/definitions/minimum haiku-master/build/jam/images/definitions/minimum
+--- haiku-orig/build/jam/images/definitions/minimum	2026-12-28 15:59:06.000000000 +0000
++++ haiku-master/build/jam/images/definitions/minimum	2026-12-28 16:32:46.298063996 +0000
+@@ -237,9 +237,7 @@
+ ] ;
+ 
+ SYSTEM_NETWORK_DEVICES =
+-	ethernet
+ 	loopback
+-	tunnel
+ ;
+ 
+ SYSTEM_NETWORK_DATALINK_PROTOCOLS =
+@@ -308,42 +306,8 @@
+ 
+ SYSTEM_ADD_ONS_DRIVERS_MIDI = ;
+ 
+-SYSTEM_ADD_ONS_DRIVERS_NET = [ FFilterByBuildFeatures
+-	x86,x86_64,riscv64,arm64 @{
+-		3com
+-		asix88xxx
+-		atheros813x
+-		atheros81xx
+-		attansic_l1
+-		attansic_l2
+-		broadcom440x
+-		broadcom570x
+-		dec21xxx
+-		ipro100
+-		ipro1000
+-		intel22x
+-		jmicron2x0
+-		marvell_yukon
+-		nforce
+-		pcnet
+-		pegasus
+-		rtl8125
+-		rtl8139
+-		rtl81xx
+-		sis19x
+-		sis900
+-		syskonnect
+-		via_rhine
+-		vmxnet
+-		vt612x
+-	}@ # x86,x86_64,riscv64,arm64
+-
+-	etherpci
+-	usb_davicom
+-	usb_ncm
+-	usb_rndis
+-	wb840
+-] ;
++# Offline build: no network drivers.
++SYSTEM_ADD_ONS_DRIVERS_NET = ;
+ 
+ SYSTEM_ADD_ONS_DRIVERS_POWER = [ FFilterByBuildFeatures
+ 	x86,x86_64 @{
+diff -ru haiku-orig/build/jam/images/definitions/regular haiku-master/build/jam/images/definitions/regular
+--- haiku-orig/build/jam/images/definitions/regular	2026-12-28 15:59:06.000000000 +0000
++++ haiku-master/build/jam/images/definitions/regular	2026-12-28 16:32:46.298618042 +0000
+@@ -36,7 +36,6 @@
+ 	AutoRaise
+ 	CodyCam
+ 	GLInfo@mesa
+-	HaikuDepot
+ 	Icon-O-Matic@expat
+ 	LaunchBox
+ 	LegacyPackageInstaller
+@@ -51,14 +50,12 @@
+ 	RemoteDesktop
+ 	Screenshot
+ 	SerialConnect
+-	SoftwareUpdater
+ 	SoundRecorder
+ ] ;
+ 
+ DESKBAR_APPLICATIONS +=
+ 	ActivityMonitor
+ 	CodyCam
+-	HaikuDepot
+ 	Icon-O-Matic
+ 	Magnify
+ 	Mail
+@@ -68,7 +65,6 @@
+ 	People
+ 	PoorMan
+ 	SerialConnect
+-	SoftwareUpdater
+ 	SoundRecorder
+ ;
+ 
+@@ -314,26 +310,7 @@
+ 	usb_midi
+ ;
+ 
+-SYSTEM_ADD_ONS_DRIVERS_NET += [ FFilterByBuildFeatures
+-	# WLAN drivers
+-	x86,x86_64,riscv64,arm64 @{
+-		aironetwifi
+-		atheroswifi
+-		broadcom43xx
+-		iaxwifi200
+-		idualwifi7260
+-		iprowifi2100
+-		iprowifi2200
+-		iprowifi3945
+-		iprowifi4965
+-		marvell88w8363
+-		marvell88w8335
+-		ralinkwifi
+-		realtekwifi
+-		realtekwifi8187
+-		zydwifi1211
+-	}@ # x86,x86_64,riscv64,arm64
+-] ;
++# Offline build: no WLAN drivers.
+ 
+ SYSTEM_ADD_ONS_DRIVERS_POWER += [ FFilterByBuildFeatures
+ 	x86,x86_64 @{
+diff -ru haiku-orig/build/jam/packages/Haiku haiku-master/build/jam/packages/Haiku
+--- haiku-orig/build/jam/packages/Haiku	2026-12-28 15:59:06.000000000 +0000
++++ haiku-master/build/jam/packages/Haiku	2026-12-28 16:32:46.299448776 +0000
+@@ -154,10 +154,6 @@
+ 	: $(SYSTEM_ADD_ONS_DRIVERS_POWER) ;
+ AddNewDriversToPackage sensor
+ 	: $(SYSTEM_ADD_ONS_DRIVERS_SENSOR) ;
+-AddNewDriversToPackage network :
+-	usb_ecm
+-	virtio_net
+-	;
+ AddNewDriversToPackage input :
+ 	hyperv_hid@x86,x86_64
+ 	hyperv_keyboard@x86,x86_64
+@@ -181,7 +177,6 @@
+ 	dprintf
+ 	null
+ 	<driver>pty
+-	usb_modeswitch
+ 	;
+ AddDriversToPackage audio hmulti :
+ 	$(SYSTEM_ADD_ONS_DRIVERS_AUDIO) ;
+@@ -194,9 +189,6 @@
+ AddDriversToPackage bus :
+ 	usb_raw
+ 	;
+-AddDriversToPackage disk virtual :
+-	nbd
+-	;
+ AddDriversToPackage dvb :
+ 	cx23882
+ 	;
+@@ -212,8 +204,6 @@
+ 	<driver>mem
+ 	nvmm@x86_64
+ 	;
+-AddDriversToPackage net
+-	: $(SYSTEM_ADD_ONS_DRIVERS_NET) ;
+ AddDriversToPackage ports :
+ 	pc_serial
+ 	usb_serial
+diff -ru haiku-orig/data/launch/system haiku-master/data/launch/system
+--- haiku-orig/data/launch/system	2026-12-28 15:59:06.000000000 +0000
++++ haiku-master/data/launch/system	2026-12-28 16:32:46.299763484 +0000
+@@ -61,12 +61,6 @@
+ 	legacy
+ }
+ 
+-job x-vnd.Haiku-cddb_lookup {
+-	launch /system/bin/cddb_lookup
+-	no_safemode
+-	on volume_mounted
+-}
+-
+ # target login
+ job x-vnd.Haiku-autologin {
+ 	launch /system/bin/autologin
+diff -ru haiku-orig/data/launch/user haiku-master/data/launch/user
+--- haiku-orig/data/launch/user	2026-12-28 15:59:06.000000000 +0000
++++ haiku-master/data/launch/user	2026-12-28 16:32:46.300087080 +0000
+@@ -40,12 +40,6 @@
+ 		launch /system/bin/dstcheck
+ 	}
+ 
+-	job update-time {
+-		launch /system/preferences/Time --update
+-		if setting ~/config/settings/networktime\ settings "synchronize at boot"
+-		on network_available
+-	}
+-
+ 	job first-login {
+ 		launch /bin/sh /system/boot/PostInstallScript "first login" ~/config/settings/first_login /boot/system/boot/first-login
+ 		if file_exists ~/config/settings/first_login
+diff -ru haiku-orig/src/add-ons/kernel/network/stack/device_interfaces.cpp haiku-master/src/add-ons/kernel/network/stack/device_interfaces.cpp
+--- haiku-orig/src/add-ons/kernel/network/stack/device_interfaces.cpp	2026-12-28 15:59:06.000000000 +0000
++++ haiku-master/src/add-ons/kernel/network/stack/device_interfaces.cpp	2026-12-28 16:32:46.300354072 +0000
+@@ -474,6 +474,10 @@
+ 
+ 		TRACE(("get_device_interface: ask \"%s\" for %s\n", moduleName, name));
+ 
++		// Offline build: only the loopback device may ever be attached.
++		if (strncmp(moduleName, "network/devices/loopback/", 25) != 0)
++			continue;
++
+ 		net_device_module_info* module;
+ 		if (get_module(moduleName, (module_info**)&module) == B_OK) {
+ 			net_device* device;

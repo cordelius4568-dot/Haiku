@@ -1,0 +1,77 @@
+SubDir HAIKU_TOP src tools cppunit ;
+
+AddSubDirSupportedPlatforms libbe_test ;
+
+UseHeaders [ FDirName $(HAIKU_TOP) headers tools elfsymbolpatcher ] : true ;
+UseCppUnitHeaders ;
+
+SEARCH_SOURCE += [ FDirName $(SUBDIR) cppunit ] ;
+
+{
+	DEFINES += BUILDING_CPPUNIT ;
+
+	if $(OSPLAT) = PPC {
+		DEFINES += NO_ELF_SYMBOL_PATCHING ;
+	}
+}
+
+MakeLocate libcppunit.so : $(TARGET_UNIT_TEST_LIB_DIR) ;
+
+SharedLibrary libcppunit.so :
+	BTestCase.cpp
+	BTestSuite.cpp
+	SemaphoreSyncObject.cpp
+	TestApp.cpp
+	TestListener.cpp
+	TestShell.cpp
+	TestUtils.cpp
+	ThreadedTestCase.cpp
+
+	# cppunit
+	AdditionalMessage.cpp
+	Asserter.cpp
+	BriefTestProgressListener.cpp
+	CompilerOutputter.cpp
+	DefaultProtector.cpp
+	Exception.cpp
+	Message.cpp
+	ProtectorChain.cpp
+	Protector.cpp
+	RepeatedTest.cpp
+	SourceLine.cpp
+	StringTools.cpp
+	SynchronizedObject.cpp
+	TestAssert.cpp
+	TestCase.cpp
+	TestCaseDecorator.cpp
+	TestComposite.cpp
+	Test.cpp
+	TestDecorator.cpp
+	TestFactoryRegistry.cpp
+	TestFailure.cpp
+	TestLeaf.cpp
+	TestNamer.cpp
+	TestPath.cpp
+	TestResultCollector.cpp
+	TestResult.cpp
+	TestRunner.cpp
+	TestSetUp.cpp
+	TestSuccessListener.cpp
+	TestSuiteBuilderContext.cpp
+	TestSuite.cpp
+	TextOutputter.cpp
+	TextTestProgressListener.cpp
+	TextTestResult.cpp
+	TextTestRunner.cpp
+	TypeInfoHelper.cpp
+	UnixDynamicLibraryManager.cpp
+	XmlDocument.cpp
+	XmlElement.cpp
+	XmlOutputter.cpp
+	XmlOutputterHook.cpp
+	: be [ TargetLibstdc++ ]
+;
+
+if $(OSPLAT) != PPC {
+	LinkAgainst libcppunit.so : libelfsymbolpatcher.a debug ;
+}

@@ -1,0 +1,11 @@
+SubDir HAIKU_TOP src add-ons kernel drivers network ether wb840 ;
+
+UsePrivateHeaders net ;
+UsePrivateKernelHeaders ;
+
+KernelAddon wb840 :
+	driver.c
+	device.c
+	interface.c
+	wb840.c
+	;
