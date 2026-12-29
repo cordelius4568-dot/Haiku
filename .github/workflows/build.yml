@@ -22,11 +22,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Restore exec bits and symlinks (lost on Windows/web upload)
+        run: |
+          find . -path ./.git -prune -o -type f -print0 | while IFS= read -r -d '' f; do
+            if [ "$(head -c2 "$f" | tr -d '\0')" = '#!' ]; then chmod +x "$f"; fi
+          done
+          ln -sfn ../../add-ons/kernel/drivers/nvmm/ src/libs/nvmm/driver
+          ln -sfn ../ext/repo_haiku.h src/libs/libsolv/solv/repo_haiku.h
+          ln -sfn ../../libroot/posix/musl/COPYRIGHT src/system/libnetwork/musl/COPYRIGHT
+          chmod +x data/bin/netfs_mount
+          test -x build/scripts/build_cross_tools_gcc4
+
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y git build-essential bison flex texinfo autoconf automake \
-            gawk nasm wget zip unzip xorriso mtools python3 zlib1g-dev libzstd-dev
+            gawk nasm wget zip unzip xorriso mtools python3 attr zlib1g-dev libzstd-dev
 
       - name: Get buildtools
         env:
